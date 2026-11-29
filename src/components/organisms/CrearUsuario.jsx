@@ -2,7 +2,7 @@ import { useState } from "react"
 import { useNavigate } from "react-router-dom"
 import InputMoIndex from "../molecules/InputMoIndex"
 import Button from "../atoms/Button"
-import { ValidarNombre, ValidarTelefono, ValidarCorreo, ValidarContrasenia } from "../../Service/ValidacionesFormLogin/Validaciones"
+import { ValidarNombre, ValidarTelefono, ValidarCorreo, ValidarContrasenia, esCorreoMaestros, DOMINIO_ADMIN } from "../../Service/ValidacionesFormLogin/Validaciones"
 import "../../Styles/CamposError.css"
 import "../../Styles/Login.css"
 import { registrar as registrarApi } from "../../api/authApi"
@@ -27,6 +27,7 @@ const CrearUsuario = () => {
   const [MensajeContrasenia, setMensajeContrasenia] = useState("")
   const [MensajeRepetir, setMensajeRepetir] = useState("")
   const [MensajeExito, setMensajeExito] = useState("")
+  const [MensajeGeneral, setMensajeGeneral] = useState("")
 
   const [EsCorrecto, setEsCorrecto] = useState(false)
 
@@ -34,10 +35,18 @@ const CrearUsuario = () => {
 
   const registrar = async () => {
     setMensajeExito("")
+    setMensajeGeneral("")
 
     const resNombre = ValidarNombre(nombre)
     const resTelefono = ValidarTelefono(telefono)
-    const resCorreo = ValidarCorreo(email)
+    let resCorreo = ValidarCorreo(email)
+    if (resCorreo.valido && esCorreoMaestros(email)) {
+      resCorreo = {
+        valido: false,
+        mensaje: "Los correos " + DOMINIO_ADMIN + " los crea un administrador",
+        className: "CampoError",
+      }
+    }
     const resContrasenia = ValidarContrasenia(contrasenia)
 
     const coinciden = contrasenia === repetir && repetir !== ""
@@ -75,8 +84,12 @@ const CrearUsuario = () => {
         password: contrasenia,
       })
     } catch (err) {
-      setClaseCorreo("is-invalid")
-      setMensajeCorreo(mensajeDeError(err))
+      if (err.response?.status === 409) {
+        setClaseCorreo("is-invalid")
+        setMensajeCorreo(mensajeDeError(err))
+      } else {
+        setMensajeGeneral(mensajeDeError(err))
+      }
       setEsCorrecto(false)
       return
     }
@@ -143,6 +156,7 @@ const CrearUsuario = () => {
         Crear cuenta
       </Button>
 
+      {MensajeGeneral && <p className="MensajeError">{MensajeGeneral}</p>}
       {MensajeExito && <p>{MensajeExito}</p>}
     </div>
   )

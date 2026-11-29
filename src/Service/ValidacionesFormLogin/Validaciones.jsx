@@ -2,7 +2,8 @@
 /*
 Definicion de Const y Booleans
  */
-const numTelefono = /^[0-9]+$/;
+const numTelefono = /^[0-9]{8,15}$/;
+export const DOMINIO_ADMIN = "@maestros.cl";
 const patronCorreo = /^[^\s@]+@(gmail\.com|gmail\.cl|maestros\.cl)$/i;
     
     
@@ -27,7 +28,7 @@ const patronCorreo = /^[^\s@]+@(gmail\.com|gmail\.cl|maestros\.cl)$/i;
         if (!numTelefono.test(telefono)) {
             return {
                 valido: false,
-                mensaje: "El número de teléfono debe contener solo dígitos",
+                mensaje: "El teléfono debe tener solo dígitos (entre 8 y 15)",
                 className: "CampoError"
             };
         } else {
@@ -79,3 +80,19 @@ const patronCorreo = /^[^\s@]+@(gmail\.com|gmail\.cl|maestros\.cl)$/i;
 
 
 
+
+
+    // Los correos @maestros.cl son de la empresa: solo los crea un administrador.
+    export const esCorreoMaestros = (correo) =>
+        correo.trim().toLowerCase().endsWith(DOMINIO_ADMIN)
+
+    export const ValidarCorreoAdmin = (correo) => {
+        if (!esCorreoMaestros(correo)) {
+            return {
+                valido: false,
+                mensaje: "Un administrador debe tener un correo " + DOMINIO_ADMIN,
+                className: "CampoError"
+            };
+        }
+        return { valido: true, mensaje: "", className: "CampoCorrecto" };
+    }

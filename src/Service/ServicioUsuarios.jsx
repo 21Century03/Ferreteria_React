@@ -2,7 +2,9 @@ import { listarUsuarios, editarUsuario, eliminarUsuario } from "../api/usuariosA
 import { mensajeDeError } from "../api/axiosClient"
 import { ValidarNombre, ValidarTelefono } from "./ValidacionesFormLogin/Validaciones"
 
-export const esAdmin = (usuario) => Boolean(usuario) && usuario.rol === "admin"
+// El rol llega del backend como "Administrador" (tabla roles).
+export const esAdmin = (usuario) =>
+  Boolean(usuario) && String(usuario.rol || "").toLowerCase().startsWith("admin")
 
 export function pestanasPara(usuario, cantidades) {
   if (esAdmin(usuario)) {
@@ -10,6 +12,7 @@ export function pestanasPara(usuario, cantidades) {
       { id: "perfil", texto: "Mi perfil" },
       { id: "stock", texto: "Administrar stock", ruta: "/administrador" },
       { id: "usuarios", texto: "Usuarios (" + cantidades.usuarios + ")" },
+      { id: "crear", texto: "Crear usuario", ruta: "/administrador/usuarios/nuevo" },
     ]
   }
   return [
@@ -63,7 +66,7 @@ export async function guardarPerfil(usuario, borrador) {
     return { ok: true, errores: {}, mensaje: "No hay cambios para guardar", usuario }
   }
   try {
-    const actualizado = await editarUsuario(usuario.email, cambios)
+    const actualizado = await editarUsuario(usuario.id, cambios)
     return { ok: true, errores: {}, mensaje: "Perfil actualizado", usuario: { ...usuario, ...actualizado } }
   } catch (error) {
     return { ok: false, errores: {}, mensaje: mensajeDeError(error), usuario }
@@ -79,17 +82,17 @@ export async function cargarUsuarios() {
 }
 
 export const puedeEliminar = (solicitante, fila) =>
-  esAdmin(solicitante) && solicitante.email !== fila.email
+  esAdmin(solicitante) && solicitante.id !== fila.id
 
-export async function eliminarUsuarioLista(solicitante, lista, email) {
-  const fila = lista.find((u) => u.email === email)
+export async function eliminarUsuarioLista(solicitante, lista, id) {
+  const fila = lista.find((u) => u.id === id)
   if (!fila || !puedeEliminar(solicitante, fila)) {
     return { ok: false, usuarios: lista, mensaje: "No puedes eliminar este usuario" }
   }
  
   try {
-    await eliminarUsuario(email)
-    return { ok: true, usuarios: lista.filter((u) => u.email !== email), mensaje: "Usuario eliminado" }
+    await eliminarUsuario(id)
+    return { ok: true, usuarios: lista.filter((u) => u.id !== id), mensaje: "Usuario eliminado" }
   } catch (error) {
     return { ok: false, usuarios: lista, mensaje: mensajeDeError(error) }
   }

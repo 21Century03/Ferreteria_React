@@ -1,9 +1,13 @@
 import { useState } from "react";
 import { NavLink } from "react-router-dom";
+import { useUsuario } from "../../data/UsuarioContext";
+import { esAdmin } from "../../Service/ServicioUsuarios";
 
 function Navbar() {
   const [abierto, setAbierto] = useState(false);
   const cerrar = () => setAbierto(false);
+  const sesion = useUsuario();
+  const admin = esAdmin(sesion?.usuario);
 
   return (
     <header className="navbar navbar-expand-md sticky-top bg-black" data-bs-theme="dark">
@@ -29,6 +33,9 @@ function Navbar() {
             <NavLink to="/login" onClick={cerrar} className="btn btn-oscuro fw-bold">Login</NavLink>
             <NavLink to="/Carrito" onClick={cerrar} className="btn btn-oscuro fw-bold">Carrito</NavLink>
             <NavLink to="/usuario" onClick={cerrar} className="btn btn-oscuro fw-bold">Mi cuenta</NavLink>
+            {admin && (
+              <NavLink to="/administrador" onClick={cerrar} className="btn btn-oscuro fw-bold">Administración</NavLink>
+            )}
           </div>
         </nav>
       </div>

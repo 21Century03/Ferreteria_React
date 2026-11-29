@@ -19,8 +19,8 @@ export function useUsuariosAdmin(usuario) {
     return () => { activo = false }
   }, [admin])
 
-  const eliminar = async (email) => {
-    const r = await eliminarUsuarioLista(usuario, usuarios, email)
+  const eliminar = async (id) => {
+    const r = await eliminarUsuarioLista(usuario, usuarios, id)
     if (r.ok) setUsuarios(r.usuarios)
     setMensaje(r.mensaje)
   }

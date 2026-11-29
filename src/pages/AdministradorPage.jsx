@@ -31,6 +31,11 @@ function AdministradorPage (){
                     </ImagenAdmin>
                 </section>
             </section>
+
+            <section className="d-flex flex-wrap gap-3 justify-content-center mt-4">
+                <Link to="/administrador/usuarios/nuevo" className="btn btn-marca fw-bold px-4 py-2">Crear usuario</Link>
+                <Link to="/usuario" className="btn btn-outline-marca fw-bold px-4 py-2">Ver usuarios</Link>
+            </section>
         </Plantilla>
     )
 }

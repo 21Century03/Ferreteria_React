@@ -19,12 +19,17 @@ function cargarGuardado(clave, valorInicial) {
 
 export function UsuarioProvider(props) {
   const [usuario, setUsuario] = useState(null)
+  // true mientras se valida con /api/auth/me un token guardado (evita parpadeos y redirecciones falsas)
+  const [cargando, setCargando] = useState(() => Boolean(leerToken()))
   const [vistos, setVistos] = useState(() => cargarGuardado("vistos", []))
   const [compras, setCompras] = useState(() => cargarGuardado("compras", []))
 
   useEffect(() => {
     if (!leerToken()) return
-    obtenerPerfil().then(setUsuario).catch(() => borrarToken())
+    obtenerPerfil()
+      .then(setUsuario)
+      .catch(() => borrarToken())
+      .finally(() => setCargando(false))
   }, [])
 
  
@@ -45,9 +50,14 @@ export function UsuarioProvider(props) {
   const iniciarSesion = async (email, password) => {
     const { accessToken } = await login(email, password)
     guardarToken(accessToken)
-    const perfil = await obtenerPerfil()
-    setUsuario(perfil)
-    return perfil
+    try {
+      const perfil = await obtenerPerfil()
+      setUsuario(perfil)
+      return perfil
+    } catch (error) {
+      borrarToken()
+      throw error
+    }
   }
 
   const cerrarSesion = () => {
@@ -74,6 +84,7 @@ export function UsuarioProvider(props) {
 
   const valor = {
     usuario: usuario,
+    cargando: cargando,
     actualizarUsuario: setUsuario,
     vistos: vistos,
     compras: compras,

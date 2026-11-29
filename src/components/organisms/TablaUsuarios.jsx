@@ -24,7 +24,8 @@ function TablaUsuarios(props) {
             <tbody>
               {props.usuarios.map((u) => (
                 <FilaUsuario
-                  key={u.email}
+                  key={u.id}
+                  id={u.id}
                   nombre={u.nombre}
                   email={u.email}
                   telefono={u.telefono}

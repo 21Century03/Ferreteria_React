@@ -5,6 +5,7 @@ import Button from "../atoms/Button"
 import { ValidarCorreo, ValidarContrasenia } from "../../Service/ValidacionesFormLogin/Validaciones"
 import { mensajeDeError } from "../../api/axiosClient"
 import { useUsuario } from "../../data/UsuarioContext"
+import { esAdmin } from "../../Service/ServicioUsuarios"
 import "../../Styles/CamposError.css"
 import "../../Styles/Login.css"
 
@@ -40,8 +41,7 @@ const FormularioIndex = () => {
 
     try {
       const perfil = await iniciarSesion(email.trim().toLowerCase(), password)
-      const esAdmin = perfil?.rol?.toLowerCase().includes("admin")
-      navigate(esAdmin ? "/administrador" : "/usuario")
+      navigate(esAdmin(perfil) ? "/administrador" : "/usuario")
     } catch (err) {
       setError(mensajeDeError(err))
     }
