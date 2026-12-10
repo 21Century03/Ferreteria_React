@@ -3,6 +3,7 @@ import PlantillaPublica from "../components/templates/PlantillaPublica";
 import { productos } from "../data/productos";
 import imgCategoria from "../data/imgCategoria";
 import '../Styles/InicioPage.css';
+import MapaSerena from "../components/organisms/MapaSerena";
 
 const categorias = [...new Set(productos.map((p) => p["Categoría"]))];
 
@@ -32,6 +33,7 @@ function Inicio() {
           ))}
         </div>
       </section>
+       <MapaSerena />
     </PlantillaPublica>
   )
 }
