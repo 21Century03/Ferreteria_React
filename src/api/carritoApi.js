@@ -17,6 +17,14 @@ export async function cambiarCantidadCarrito(codigo, cantidad) {
   return data;
 }
 
+export async function cambiarEnvioCarrito(codigo, metodoEnvio) {
+  const { data } = await api.patch(
+    `/api/v1/carrito/items/${encodeURIComponent(codigo)}/envio`,
+    { metodo_envio: metodoEnvio }
+  );
+  return data;
+}
+
 export async function quitarDelCarrito(codigo) {
   const { data } = await api.delete(`/api/v1/carrito/items/${encodeURIComponent(codigo)}`);
   return data;

@@ -10,6 +10,7 @@ import {
   listarCarrito,
   agregarAlCarrito,
   cambiarCantidadCarrito,
+  cambiarEnvioCarrito,
   quitarDelCarrito,
 } from "../api/carritoApi"
 import { finalizarCompraApi } from "../api/comprasApi"
@@ -108,10 +109,27 @@ export function InventarioProvider(props) {
     }
   }
 
-  // El backend valida el stock, descuenta el stock, guarda la compra y vacía el carrito
-  const finalizarCompra = async () => {
+  // Cambia a "retiro en tienda" todos los ítems que estaban con despacho
+  const pasarTodoARetiro = async () => {
     try {
-      const compra = await finalizarCompraApi()
+      let ultimo = carrito
+      for (const item of carrito) {
+        if (item.envio === "despacho") {
+          ultimo = await cambiarEnvioCarrito(item.codigo, "retiro")
+        }
+      }
+      setCarrito(ultimo)
+      return { ok: true, mensaje: "" }
+    } catch (error) {
+      return { ok: false, mensaje: mensajeDeError(error) }
+    }
+  }
+
+  // El backend valida stock y cobertura, descuenta el stock, guarda la compra y vacía el carrito.
+  // datos: { direccion, comuna }
+  const finalizarCompra = async (datos = {}) => {
+    try {
+      const compra = await finalizarCompraApi(datos)
       setCarrito([])
       await recargarProductos()
       return { ok: true, mensaje: "Compra realizada", compra }
@@ -140,6 +158,7 @@ export function InventarioProvider(props) {
     agregarProducto,
     restarProducto,
     eliminarProducto,
+    pasarTodoARetiro,
     finalizarCompra,
   }
 
