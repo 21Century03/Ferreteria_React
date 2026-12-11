@@ -1,4 +1,4 @@
-import Plantilla from "../components/templates/PlantillaPublica" 
+import Plantilla from "../components/templates/PlantillaPublica"
 import ImagenAdmin from "../components/molecules/ImagenAdmin"
 import { Link } from "react-router-dom"
 import logo from "../assets/logos/tipos-de-stock.jpg"
@@ -35,9 +35,11 @@ function AdministradorPage (){
             <section className="d-flex flex-wrap gap-3 justify-content-center mt-4">
                 <Link to="/administrador/usuarios/nuevo" className="btn btn-marca fw-bold px-4 py-2">Crear usuario</Link>
                 <Link to="/usuario" className="btn btn-outline-marca fw-bold px-4 py-2">Ver usuarios</Link>
+                <Link to="/pedidos" className="btn btn-marca fw-bold px-4 py-2">Gestionar pedidos</Link>
+                <Link to="/administrador/reportes" className="btn btn-marca fw-bold px-4 py-2">Reportes</Link>
             </section>
         </Plantilla>
     )
 }
 
-export default AdministradorPage;
+export default AdministradorPage
