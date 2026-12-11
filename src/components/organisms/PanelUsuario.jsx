@@ -7,7 +7,6 @@ import MisCompras from "./MisCompras"
 import CarritoPanel from "./CarritoPanel"
 import TablaUsuarios from "./TablaUsuarios"
 import { esAdmin, pestanasPara } from "../../Service/ServicioUsuarios"
-import { filtrarPorCorreo } from "../../Service/FuncionesUsuario"
 import "../../Styles/PanelUsuario.css"
 
 function PanelUsuario(props) {
@@ -23,8 +22,8 @@ function PanelUsuario(props) {
   }
 
   const admin = esAdmin(props.usuario)
-  const vistos = filtrarPorCorreo(props.vistos, props.usuario.email)
-  const compras = filtrarPorCorreo(props.compras, props.usuario.email)
+  const vistos = props.vistos
+  const compras = props.compras
   const edicion = props.edicion
 
   const pestanas = pestanasPara(props.usuario, {

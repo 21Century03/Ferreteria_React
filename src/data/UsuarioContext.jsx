@@ -1,28 +1,17 @@
 import { createContext, useContext, useEffect, useState } from "react"
-import { agregarVisto, crearCompra } from "../Service/FuncionesUsuario"
 import { login, obtenerPerfil } from "../api/authApi"
 import { guardarToken, borrarToken, leerToken } from "../api/axiosClient"
+import { listarVistos, registrarVistoApi } from "../api/vistosApi"
+import { listarCompras } from "../api/comprasApi"
 
 const UsuarioContext = createContext(null)
-
-function cargarGuardado(clave, valorInicial) {
-  try {
-    const guardado = localStorage.getItem(clave)
-    if (guardado) {
-      return JSON.parse(guardado)
-    }
-    return valorInicial
-  } catch (error) {
-    return valorInicial
-  }
-}
 
 export function UsuarioProvider(props) {
   const [usuario, setUsuario] = useState(null)
   // true mientras se valida con /api/auth/me un token guardado (evita parpadeos y redirecciones falsas)
   const [cargando, setCargando] = useState(() => Boolean(leerToken()))
-  const [vistos, setVistos] = useState(() => cargarGuardado("vistos", []))
-  const [compras, setCompras] = useState(() => cargarGuardado("compras", []))
+  const [vistos, setVistos] = useState([])
+  const [compras, setCompras] = useState([])
 
   useEffect(() => {
     if (!leerToken()) return
@@ -32,20 +21,26 @@ export function UsuarioProvider(props) {
       .finally(() => setCargando(false))
   }, [])
 
- 
   useEffect(() => {
     const alExpirar = () => setUsuario(null)
     window.addEventListener("sesion-expirada", alExpirar)
     return () => window.removeEventListener("sesion-expirada", alExpirar)
   }, [])
 
+  // Vistos y compras viven en la base de datos: se cargan al iniciar sesión y se limpian al salir
   useEffect(() => {
-    localStorage.setItem("vistos", JSON.stringify(vistos))
-  }, [vistos])
-
-  useEffect(() => {
-    localStorage.setItem("compras", JSON.stringify(compras))
-  }, [compras])
+    if (!usuario) {
+      setVistos([])
+      setCompras([])
+      return
+    }
+    listarVistos()
+      .then(setVistos)
+      .catch((error) => console.error("Error cargando vistos:", error))
+    listarCompras()
+      .then(setCompras)
+      .catch((error) => console.error("Error cargando compras:", error))
+  }, [usuario?.id])
 
   const iniciarSesion = async (email, password) => {
     const { accessToken } = await login(email, password)
@@ -65,21 +60,19 @@ export function UsuarioProvider(props) {
     setUsuario(null)
   }
 
-  const registrarVisto = (codigo) => {
+  const registrarVisto = async (codigo) => {
     if (!usuario) {
       return
     }
-    setVistos((actual) => agregarVisto(actual, usuario.email, codigo))
+    try {
+      setVistos(await registrarVistoApi(codigo))
+    } catch (error) {
+      console.error("Error registrando visto:", error)
+    }
   }
 
-  const registrarCompra = (items, subtotal, totalConIva) => {
-    if (!usuario) {
-      return
-    }
-    setCompras((actual) => [
-      crearCompra(usuario.email, items, subtotal, totalConIva),
-      ...actual,
-    ])
+  const recargarCompras = async () => {
+    setCompras(await listarCompras())
   }
 
   const valor = {
@@ -91,7 +84,7 @@ export function UsuarioProvider(props) {
     iniciarSesion: iniciarSesion,
     cerrarSesion: cerrarSesion,
     registrarVisto: registrarVisto,
-    registrarCompra: registrarCompra,
+    recargarCompras: recargarCompras,
   }
 
   return (

@@ -1,27 +1,27 @@
 import { createContext, useContext, useEffect, useState } from "react"
-import { hayStockSuficiente, total as calcularTotal, calcularCostoEnvio } from "../Service/Funciones"
-import { productos as productosIniciales } from "./productos"
+import { total as calcularTotal, calcularCostoEnvio } from "../Service/Funciones"
 import {
   listarProductos,
   crearProducto as apiCrearProducto,
   editarProducto as apiEditarProducto,
   eliminarProductoApi,
 } from "../api/productosApi"
+import {
+  listarCarrito,
+  agregarAlCarrito,
+  cambiarCantidadCarrito,
+  quitarDelCarrito,
+} from "../api/carritoApi"
+import { finalizarCompraApi } from "../api/comprasApi"
+import { mensajeDeError } from "../api/axiosClient"
+import { useUsuario } from "./UsuarioContext"
 
 const InventarioContext = createContext(null)
 
-function cargarCarrito() {
-  try {
-    const guardado = localStorage.getItem("carrito")
-    return guardado ? JSON.parse(guardado) : []
-  } catch {
-    return []
-  }
-}
-
 export function InventarioProvider(props) {
-  const [productos, setProductos] = useState(productosIniciales)
-  const [carrito, setCarrito] = useState(cargarCarrito)
+  const { usuario } = useUsuario()
+  const [productos, setProductos] = useState([])
+  const [carrito, setCarrito] = useState([])
   const [cargando, setCargando] = useState(true)
 
   const recargarProductos = async () => {
@@ -39,11 +39,18 @@ export function InventarioProvider(props) {
     recargarProductos()
   }, [])
 
+  // El carrito vive en la base de datos: se carga al iniciar sesión y se limpia al salir
   useEffect(() => {
-    localStorage.setItem("carrito", JSON.stringify(carrito))
-  }, [carrito])
+    if (!usuario) {
+      setCarrito([])
+      return
+    }
+    listarCarrito()
+      .then(setCarrito)
+      .catch((error) => console.error("Error cargando carrito:", error))
+  }, [usuario?.id])
 
-  // CRUD contra PostgreSQL
+  // CRUD de productos contra PostgreSQL
   const crearNuevoProducto = async (datos) => {
     const creado = await apiCrearProducto(datos)
     setProductos((actual) => [...actual, creado])
@@ -69,83 +76,48 @@ export function InventarioProvider(props) {
     setProductos((actual) => actual.filter((p) => String(p["Código"]) !== String(codigo)))
   }
 
-  const comprar = async (codigo, cantidad) => {
-    const actual = productos.find((p) => String(p["Código"]) === String(codigo))
-    if (!actual) return
-    const nuevoStock = Math.max(0, Number(actual["Stock"]) - Number(cantidad))
-    await actualizarProducto(codigo, nuevoStock)
-  }
-
   const reiniciar = () => recargarProductos()
 
-  const agregarProducto = (codigo, cantidad = 1, metodoEnvio = "") => {
-    const cant = Number(cantidad)
-    const producto = productos.find((p) => String(p["Código"]) === String(codigo))
-
-    if (!producto) return { ok: false, mensaje: "Producto no encontrado" }
-
-    const enCarrito = carrito.find((item) => String(item.codigo) === String(codigo))
-    const yaAgregado = enCarrito ? enCarrito.cantidad : 0
-
-    if (!hayStockSuficiente(producto, yaAgregado + cant)) {
-      return { ok: false, mensaje: "Cantidad no válida o sin stock suficiente" }
+  // Carrito contra PostgreSQL. Cada función devuelve { ok, mensaje }
+  const agregarProducto = async (codigo, cantidad = 1, metodoEnvio = "") => {
+    try {
+      setCarrito(await agregarAlCarrito(codigo, Number(cantidad), metodoEnvio))
+      return { ok: true, mensaje: "" }
+    } catch (error) {
+      return { ok: false, mensaje: mensajeDeError(error) }
     }
-
-    setCarrito((actual) => {
-      const existe = actual.some((item) => String(item.codigo) === String(codigo))
-      if (existe) {
-        return actual.map((item) =>
-          String(item.codigo) === String(codigo)
-            ? { ...item, cantidad: item.cantidad + cant, envio: metodoEnvio !== "" ? metodoEnvio : item.envio }
-            : item
-        )
-      }
-      return [
-        ...actual,
-        {
-          codigo: producto["Código"],
-          nombre: producto["Nombre del producto"],
-          precio: Number(producto["P. Venta (CLP)"]),
-          cantidad: cant,
-          envio: metodoEnvio,
-        },
-      ]
-    })
-
-    return { ok: true, mensaje: "" }
   }
 
-  const restarProducto = (codigo, cantidad = 1) => {
-    setCarrito((actual) =>
-      actual
-        .map((item) =>
-          String(item.codigo) === String(codigo)
-            ? { ...item, cantidad: item.cantidad - cantidad }
-            : item
-        )
-        .filter((item) => item.cantidad > 0)
-    )
+  const restarProducto = async (codigo, cantidad = 1) => {
+    const item = carrito.find((i) => String(i.codigo) === String(codigo))
+    if (!item) return { ok: false, mensaje: "El producto no está en el carrito" }
+    try {
+      setCarrito(await cambiarCantidadCarrito(codigo, Math.max(0, item.cantidad - cantidad)))
+      return { ok: true, mensaje: "" }
+    } catch (error) {
+      return { ok: false, mensaje: mensajeDeError(error) }
+    }
   }
 
-  const eliminarProducto = (codigo) => {
-    setCarrito((actual) => actual.filter((item) => String(item.codigo) !== String(codigo)))
+  const eliminarProducto = async (codigo) => {
+    try {
+      setCarrito(await quitarDelCarrito(codigo))
+      return { ok: true, mensaje: "" }
+    } catch (error) {
+      return { ok: false, mensaje: mensajeDeError(error) }
+    }
   }
 
+  // El backend valida el stock, descuenta el stock, guarda la compra y vacía el carrito
   const finalizarCompra = async () => {
-    const sinStock = carrito.find((item) => {
-      const p = productos.find((prod) => String(prod["Código"]) === String(item.codigo))
-      return !p || !hayStockSuficiente(p, item.cantidad)
-    })
-
-    if (sinStock) {
-      return { ok: false, mensaje: "No hay stock suficiente de " + sinStock.nombre }
+    try {
+      const compra = await finalizarCompraApi()
+      setCarrito([])
+      await recargarProductos()
+      return { ok: true, mensaje: "Compra realizada", compra }
+    } catch (error) {
+      return { ok: false, mensaje: mensajeDeError(error) }
     }
-
-    for (const item of carrito) {
-      await comprar(item.codigo, item.cantidad)
-    }
-    setCarrito([])
-    return { ok: true, mensaje: "Compra realizada" }
   }
 
   const subtotal = carrito.reduce((suma, item) => suma + item.precio * item.cantidad, 0)
@@ -159,11 +131,11 @@ export function InventarioProvider(props) {
     crearNuevoProducto,
     guardarEdicionProducto,
     borrarProductoInventario,
-    comprar,
     reiniciar,
     actualizarProducto,
     carrito,
     subtotal,
+    costoEnvio,
     totalConIva,
     agregarProducto,
     restarProducto,

@@ -26,7 +26,11 @@ function ItemSolo() {
     if (producto) {
       sesion.registrarVisto(params.codigo)
     }
-  }, [params.codigo, sesion.usuario])
+  }, [params.codigo, sesion.usuario?.id, Boolean(producto)])
+
+    if (inventario.cargando) {
+    return <p className="my-3">Cargando producto...</p>
+  }
 
   if (!producto) {
     return (
@@ -41,25 +45,28 @@ function ItemSolo() {
 
   const manejarCambio = (e) => {setCantidad(e.target.value)
   setMensaje("")}
-  const manejarCompra = () => {
-  const cantidadNumero = Number(cantidad)
-  const error = validarCompra(producto, cantidadNumero, metodoEnvio)
-   
-  if (error !== "") {
-    setMensaje(error)
-    return
+  const manejarCompra = async () => {
+    if (!sesion.usuario) {
+      setMensaje("Inicia sesión para agregar productos al carrito")
+      return
+    }
+    const cantidadNumero = Number(cantidad)
+    const error = validarCompra(producto, cantidadNumero, metodoEnvio)
+
+    if (error !== "") {
+      setMensaje(error)
+      return
+    }
+    const resultado = await inventario.agregarProducto(producto["Código"], cantidadNumero, metodoEnvio)
+
+    if (!resultado.ok) {
+      setMensaje(resultado.mensaje)
+      return
+    }
+
+    setCantidad("")
+    setMensaje("Producto agregado al carrito")
   }
-  const resultado = inventario.agregarProducto(producto["Código"], cantidadNumero, metodoEnvio)
-
-  if (!resultado.ok) {
-    setMensaje(resultado.mensaje)
-    return
-  }
-
-  setCantidad("")
-  setMensaje("Producto agregado al carrito")
-}
-
 
   
 
