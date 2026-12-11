@@ -23,6 +23,11 @@ function MisCompras(props) {
             subtotal={compra.subtotal}
             envio={compra.envio}
             total={compra.total}
+            estado={compra.estado}
+            pago_pendiente={compra.pago_pendiente}
+            metodo_envio={compra.metodo_envio}
+            direccion={compra.direccion}
+            comuna={compra.comuna}
           />
         ))}
       </ul>

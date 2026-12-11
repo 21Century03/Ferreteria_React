@@ -12,6 +12,10 @@ import UsuarioPage from "./pages/UsuarioPage"
 import { UsuarioProvider } from "./data/UsuarioContext"
 import CrearUsuarioPage from "./pages/CrearUsuarioPage"
 import CrearUsuarioAdminPage from "./pages/CrearUsuarioAdminPage"
+import ComprobantePage from "./pages/ComprobantePage"
+import GestionPedidosPage from "./pages/GestionPedidosPage"
+import ReportesPage from "./pages/ReportesPage"
+import HistorialUsuarioPage from "./pages/HistorialUsuarioPage"
 import RutaProtegida from "./components/templates/RutaProtegida"
 
 function App() {
@@ -21,7 +25,7 @@ function App() {
       <UsuarioProvider>
       <InventarioProvider>
       <Routes>
-      
+
         <Route path="/" element={<Inicio/>} />
         <Route path="/catalogo" element = {<Catalogo/>}/>
         <Route path="/catalogo/:codigo" element={<DetalleProducto />} />
@@ -30,12 +34,21 @@ function App() {
         <Route path="/CrearUsuario" element={<CrearUsuarioPage/>} />
 
         <Route path="/usuario" element={<RutaProtegida><UsuarioPage/></RutaProtegida>} />
+        <Route path="/compra/:id" element={<RutaProtegida><ComprobantePage/></RutaProtegida>} />
+
+        {/* Vendedor y administrador */}
+        <Route
+          path="/pedidos"
+          element={<RutaProtegida roles={["Administrador", "Vendedor"]}><GestionPedidosPage/></RutaProtegida>}
+        />
 
         {/* Solo administradores */}
         <Route path="/admin" element={<RutaProtegida soloAdmin><ManejoStockPage /></RutaProtegida>} />
         <Route path="/admin2" element={<RutaProtegida soloAdmin><InventarioBajoPage /></RutaProtegida>} />
         <Route path="/administrador" element={<RutaProtegida soloAdmin><AdministradorPage/></RutaProtegida>} />
         <Route path="/administrador/usuarios/nuevo" element={<RutaProtegida soloAdmin><CrearUsuarioAdminPage/></RutaProtegida>} />
+        <Route path="/administrador/usuarios/:id/compras" element={<RutaProtegida soloAdmin><HistorialUsuarioPage/></RutaProtegida>} />
+        <Route path="/administrador/reportes" element={<RutaProtegida soloAdmin><ReportesPage/></RutaProtegida>} />
 
         <Route path="*" element={<Navigate to="/" replace />} />
 

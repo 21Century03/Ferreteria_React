@@ -8,6 +8,7 @@ function Navbar() {
   const cerrar = () => setAbierto(false);
   const sesion = useUsuario();
   const admin = esAdmin(sesion?.usuario);
+  const personal = ["Administrador", "Vendedor"].includes(sesion?.usuario?.rol);
 
   return (
     <header className="navbar navbar-expand-md sticky-top bg-black" data-bs-theme="dark">
@@ -33,6 +34,9 @@ function Navbar() {
             <NavLink to="/login" onClick={cerrar} className="btn btn-oscuro fw-bold">Login</NavLink>
             <NavLink to="/Carrito" onClick={cerrar} className="btn btn-oscuro fw-bold">Carrito</NavLink>
             <NavLink to="/usuario" onClick={cerrar} className="btn btn-oscuro fw-bold">Mi cuenta</NavLink>
+            {personal && (
+              <NavLink to="/pedidos" onClick={cerrar} className="btn btn-oscuro fw-bold">Pedidos</NavLink>
+            )}
             {admin && (
               <NavLink to="/administrador" onClick={cerrar} className="btn btn-oscuro fw-bold">Administración</NavLink>
             )}

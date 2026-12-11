@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { Link } from "react-router-dom"
+import { Link, useNavigate } from "react-router-dom"
 import { useInventario } from "../../data/CopiaInventario"
 import { useUsuario } from "../../data/UsuarioContext"
 import { ImgProductos } from "../../data/ImgProductos"
@@ -18,6 +18,7 @@ function CarritoPanel() {
   const [comuna, setComuna] = useState("")
   const [comunas, setComunas] = useState([])
   const sesion = useUsuario()
+  const navigate = useNavigate()
 
   // Comunas con despacho (las define el backend)
   useEffect(() => {
@@ -86,16 +87,14 @@ function CarritoPanel() {
     const resultado = await finalizarCompra({ direccion: direccion.trim(), comuna })
     if (resultado.ok) {
       await sesion.recargarCompras()
-      setDireccion("")
-      setComuna("")
-      setMensaje("Compra realizada. La puedes ver en Mi cuenta > Mis compras")
-    } else {
-      setMensaje(resultado.mensaje)
+      navigate(`/compra/${resultado.compra.id}`)
+      return
     }
+    setMensaje(resultado.mensaje)
     setProcesando(false)
   }
 
-  // Compra recién finalizada: el carrito quedó vacío pero se muestra el mensaje
+  // Carrito vacío pero con mensaje pendiente
   if (carrito.length === 0) {
     return <h2>{mensaje}</h2>
   }
