@@ -16,6 +16,9 @@ import ComprobantePage from "./pages/ComprobantePage"
 import GestionPedidosPage from "./pages/GestionPedidosPage"
 import ReportesPage from "./pages/ReportesPage"
 import HistorialUsuarioPage from "./pages/HistorialUsuarioPage"
+import NosotrosPage from "./pages/NosotrosPage"
+import ContactoPage from "./pages/ContactoPage"
+import BlogPage from "./pages/BlogPage"
 import RutaProtegida from "./components/templates/RutaProtegida"
 
 function App() {
@@ -32,6 +35,11 @@ function App() {
         <Route path="/login" element={<LoginPage />} />
         <Route path="/Carrito" element={<CarritoPage/>} />
         <Route path="/CrearUsuario" element={<CrearUsuarioPage/>} />
+
+        {/* Páginas públicas */}
+        <Route path="/nosotros" element={<NosotrosPage/>} />
+        <Route path="/contacto" element={<ContactoPage/>} />
+        <Route path="/blog" element={<BlogPage/>} />
 
         <Route path="/usuario" element={<RutaProtegida><UsuarioPage/></RutaProtegida>} />
         <Route path="/compra/:id" element={<RutaProtegida><ComprobantePage/></RutaProtegida>} />
@@ -60,4 +68,4 @@ function App() {
   )
 }
 
-export default App;
+export default App
