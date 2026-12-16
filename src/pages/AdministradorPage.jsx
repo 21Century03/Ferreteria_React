@@ -37,6 +37,8 @@ function AdministradorPage (){
                 <Link to="/usuario" className="btn btn-outline-marca fw-bold px-4 py-2">Ver usuarios</Link>
                 <Link to="/pedidos" className="btn btn-marca fw-bold px-4 py-2">Gestionar pedidos</Link>
                 <Link to="/administrador/reportes" className="btn btn-marca fw-bold px-4 py-2">Reportes</Link>
+                <Link to="/administrador/cuenta-corriente" className="btn btn-marca fw-bold px-4 py-2">Cuenta corriente</Link>
+                <Link to="/administrador/categorias" className="btn btn-marca fw-bold px-4 py-2">Categorías</Link>
             </section>
         </Plantilla>
     )

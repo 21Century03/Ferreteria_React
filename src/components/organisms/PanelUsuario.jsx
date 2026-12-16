@@ -6,6 +6,7 @@ import HistorialVistos from "./HistorialVistos"
 import MisCompras from "./MisCompras"
 import CarritoPanel from "./CarritoPanel"
 import TablaUsuarios from "./TablaUsuarios"
+import CuentaCorrienteResumen from "./CuentaCorrienteResumen"
 import { esAdmin, pestanasPara } from "../../Service/ServicioUsuarios"
 import "../../Styles/PanelUsuario.css"
 
@@ -74,7 +75,12 @@ function PanelUsuario(props) {
         {!admin && seccion === "vistos" && (
           <HistorialVistos vistos={vistos} productos={props.productos} />
         )}
-        {!admin && seccion === "compras" && <MisCompras compras={compras} />}
+        {!admin && seccion === "compras" && (
+          <>
+            <CuentaCorrienteResumen />
+            <MisCompras compras={compras} />
+          </>
+        )}
         {!admin && seccion === "carrito" && <CarritoPanel />}
       </section>
     </section>

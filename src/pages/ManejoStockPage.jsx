@@ -1,8 +1,9 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { useInventario } from "../data/CopiaInventario"
 import Plantilla from "../components/templates/PlantillaPublica"
 import { NavLink } from "react-router-dom"
 import { mensajeDeError } from "../api/axiosClient"
+import { listarCategorias } from "../api/categoriasApi"
 import "../Styles/ManejoStockPage.css"
 
 const FORM_VACIO = {
@@ -16,19 +17,27 @@ const FORM_VACIO = {
   precio_venta: "",
   stock: "",
   stock_minimo: "",
+  destacado: false,
 }
 
 function AdminPage() {
   const inventario = useInventario()
   const [form, setForm] = useState(FORM_VACIO)
+  const [categorias, setCategorias] = useState([])
   const [editandoCodigo, setEditandoCodigo] = useState(null)
   const [mensaje, setMensaje] = useState("")
   const [error, setError] = useState("")
   const [guardando, setGuardando] = useState(false)
 
+  useEffect(() => {
+    listarCategorias()
+      .then(setCategorias)
+      .catch((err) => setError(mensajeDeError(err)))
+  }, [])
+
   const manejarCambio = (e) => {
-    const { name, value } = e.target
-    setForm((prev) => ({ ...prev, [name]: value }))
+    const { name, value, type, checked } = e.target
+    setForm((prev) => ({ ...prev, [name]: type === "checkbox" ? checked : value }))
   }
 
   const cargarParaEditar = (p) => {
@@ -46,6 +55,7 @@ function AdminPage() {
       precio_venta: p["P. Venta (CLP)"],
       stock: p["Stock"],
       stock_minimo: p["Stock mínimo"],
+      destacado: Boolean(p["Destacado"]),
     })
     window.scrollTo({ top: 0, behavior: "smooth" })
   }
@@ -126,14 +136,21 @@ function AdminPage() {
             </div>
             <div className="col-md-4">
               <label className="form-label">Categoría *</label>
-              <input
+              <select
                 name="categoria"
-                className="form-control"
+                className="form-select"
                 value={form.categoria}
                 onChange={manejarCambio}
-                placeholder="Ej: Herramientas manuales"
                 required
-              />
+              >
+                <option value="">Selecciona una categoría</option>
+                {categorias.map((c) => (
+                  <option key={c.id} value={c.nombre}>{c.nombre}</option>
+                ))}
+              </select>
+              <NavLink to="/administrador/categorias" className="small text-marca">
+                Administrar categorías
+              </NavLink>
             </div>
 
             <div className="col-md-4">
@@ -213,6 +230,22 @@ function AdminPage() {
               />
             </div>
 
+            <div className="col-12">
+              <div className="form-check">
+                <input
+                  type="checkbox"
+                  id="destacado"
+                  name="destacado"
+                  className="form-check-input"
+                  checked={form.destacado}
+                  onChange={manejarCambio}
+                />
+                <label htmlFor="destacado" className="form-check-label">
+                  Producto destacado (aparece en la página de inicio)
+                </label>
+              </div>
+            </div>
+
             {error && <div className="col-12 alert alert-danger mb-0">{error}</div>}
             {mensaje && <div className="col-12 alert alert-success mb-0">{mensaje}</div>}
 
@@ -239,6 +272,7 @@ function AdminPage() {
                 <th>P. Venta</th>
                 <th>Stock</th>
                 <th>Mínimo</th>
+                <th>Destacado</th>
                 <th>Acciones</th>
               </tr>
             </thead>
@@ -251,6 +285,7 @@ function AdminPage() {
                   <td>${Number(p["P. Venta (CLP)"]).toLocaleString("es-CL")}</td>
                   <td>{p["Stock"]}</td>
                   <td>{p["Stock mínimo"]}</td>
+                  <td>{p["Destacado"] ? "Sí" : "—"}</td>
                   <td className="d-flex gap-2">
                     <button
                       type="button"

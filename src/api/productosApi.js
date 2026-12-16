@@ -13,6 +13,7 @@ export function adaptarDesdeApi(p) {
     "P. Venta (CLP)": String(p.precio_venta),
     "Stock": String(p.stock),
     "Stock mínimo": String(p.stock_minimo),
+    "Destacado": Boolean(p.destacado),
   };
 }
 
@@ -29,6 +30,7 @@ export function adaptarHaciaApi(p) {
     precio_venta: Number(p.precio_venta ?? p["P. Venta (CLP)"] ?? 0),
     stock: Number(p.stock ?? p["Stock"] ?? 0),
     stock_minimo: Number(p.stock_minimo ?? p["Stock mínimo"] ?? 0),
+    destacado: Boolean(p.destacado ?? p["Destacado"] ?? false),
   };
 }
 
