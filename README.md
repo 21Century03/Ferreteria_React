@@ -62,5 +62,6 @@ npm run test
 
 ## 6. Documentación y enlaces complementarios
 
-- **Carpeta de Drive (ERS, diagramas y documentación del semestre):** https://drive.google.com/drive/folders/151LIWuAy9vkkQqgZLBbMQQlB_rXyK8MW?usp=sharing
+- **Carpeta de Drive (enlace carpeta ETF):** https://drive.google.com/drive/folders/1QQqW365clmMUFIEWIqPQRQM4gOW2Atwf?usp=sharing
+- ** Video ETF:** https://drive.google.com/file/d/1J4wp9V9Yks60cIAfpRyrjFmx8pJx2Hxu/view?usp=sharing
 - **Repositorio Backend (Node.js + Express + PostgreSQL):** https://github.com/Jotax33/BackendFerreteriaMaestros/tree/main
