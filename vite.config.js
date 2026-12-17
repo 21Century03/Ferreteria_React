@@ -13,7 +13,9 @@ export default defineConfig({
     setupFiles: './src/setupTest.js',
     coverage: {
       provider: 'v8',
-      include: ['src/utils/**', 'src/components/**', 'src/services/**'],
+      include: ['src/**/*.{js,jsx}'],
+      exclude: ['src/**/*.test.{js,jsx}', 'src/test/**', 'src/setupTest.js', 'src/assets/**', 'src/data/ImgProductos.js', 'src/data/imgCategoria.js', 'src/data/productos.js'],
+      reporter: ['text', 'html', 'json-summary'],
     },
   },
 })
